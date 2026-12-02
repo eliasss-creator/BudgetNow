@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OrçaRápido - Orçamentos Profissionais em 10s</title>
+  <!-- Biblioteca gratuita para converter o cartão HTML em imagem PNG no próprio celular -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #16a34a;
+      --accent-hover: #15803d;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      padding-bottom: 60px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      color: var(--primary);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .section-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge-saved {
+      font-size: 0.7rem;
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 8px;
+      border-radius: 99px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #f8fafc;
+      color: var(--text);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .row > div {
+      flex: 1;
+    }
+
+    /* Itens do Orçamento */
+    .item-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .item-row input[type="text"] {
+      flex: 2.2;
+    }
+
+    .item-row input[type="number"] {
+      flex: 1;
+    }
+
+    .btn-remove {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      border-radius: 8px;
+      width: 36px;
+      height: 42px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-add-item {
+      background: #f1f5f9;
+      color: var(--primary);
+      border: 1px dashed #94a3b8;
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      border: none;
+      width: 100%;
+      padding: 15px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* Área de Preview (O cartão que vira imagem) */
+    #preview-wrapper {
+      display: none;
+      margin-top: 24px;
+    }
+
+    #quote-card {
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .quote-header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 20px;
+    }
+
+    .quote-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .quote-biz-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .quote-biz-contact {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .quote-tag {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .quote-body {
+      padding: 20px;
+    }
+
+    .quote-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .quote-meta strong {
+      color: var(--text);
+      display: block;
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    .quote-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+    }
+
+    .quote-items-table th {
+      text-align: left;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quote-items-table th:last-child,
+    .quote-items-table td:last-child {
+      text-align: right;
+    }
+
+    .quote-items-table td {
+      padding: 10px 0;
+      font-size: 0.9rem;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text);
+    }
+
+    .quote-total-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .quote-total-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .quote-total-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .quote-notes {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+      background: #fffbeb;
+      border: 1px solid #fef3c7;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .quote-footer {
+      background: #f8fafc;
+      padding: 10px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+
+    /* Botões de Ação Pós-Geração */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-secondary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>OrçaRápido</h1>
+    <p>Orçamento limpo para WhatsApp em 10 segundos</p>
+  </header>
+
+  <!-- 1. Dados da Empresa (Salvos no celular automaticamente) -->
+  <div class="section-card">
+    <div class="section-title">
+      <span>1. Seu Negócio</span>
+      <span class="badge-saved">Salvo no aparelho</span>
+    </div>
+    <div class="form-group">
+      <label for="bizName">Nome da sua empresa ou seu nome</label>
+      <input type="text" id="bizName" placeholder="Ex: Silva Elétrica & Manutenção" oninput="saveBizData()" />
+    </div>
+    <div class="row">
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="bizPhone">WhatsApp</label>
+        <input type="tel" id="bizPhone" placeholder="(11) 99999-9999" oninput="saveBizData()" />
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="bizPix">Chave Pix (opcional)</label>
+        <input type="text" id="bizPix" placeholder="CPF, CNPJ ou Celular" oninput="saveBizData()" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Dados do Cliente e Itens -->
+  <div class="section-card">
+    <div class="section-title">
+      <span>2. Dados do Orçamento</span>
+    </div>
+    <div class="row">
+      <div class="form-group">
+        <label for="clientName">Nome do Cliente</label>
+        <input type="text" id="clientName" placeholder="Ex: João Carlos" />
+      </div>
+      <div class="form-group" style="max-width: 130px;">
+        <label for="validDays">Validade</label>
+        <select id="validDays">
+          <option value="3 dias">3 dias</option>
+          <option value="5 dias" selected>5 dias</option>
+          <option value="7 dias">7 dias</option>
+          <option value="15 dias">15 dias</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Serviços ou Produtos</label>
+    <div id="items-container">
+      <div class="item-row">
+        <input type="text" class="item-desc" placeholder="Descrição do serviço/item" />
+        <input type="number" class="item-price" placeholder="R$ Valor" step="0.01" min="0" />
+        <button type="button" class="btn-remove" onclick="removeItem(this)" title="Remover">×</button>
+      </div>
+    </div>
+    <button type="button" class="btn-add-item" onclick="addItem()">+ Adicionar outro item</button>
+
+    <div class="form-group" style="margin-top: 12px; margin-bottom: 0;">
+      <label for="notes">Observações / Prazo de entrega (opcional)</label>
+      <input type="text" id="notes" placeholder="Ex: 50% de entrada e 50% na entrega" />
+    </div>
+  </div>
+
+  <button type="button" class="btn-primary" onclick="generateQuote()">Gerar Orçamento Visual</button>
+
+  <!-- 3. Resultado Visual Pronto -->
+  <div id="preview-wrapper">
+    <div id="quote-card">
+      <div class="quote-header">
+        <div class="quote-header-top">
+          <div>
+            <div class="quote-biz-name" id="out-bizName">Sua Empresa</div>
+            <div class="quote-biz-contact" id="out-bizPhone"></div>
+          </div>
+          <div class="quote-tag">ORÇAMENTO</div>
+        </div>
+      </div>
+
+      <div class="quote-body">
+        <div class="quote-meta">
+          <div>
+            Cliente
+            <strong id="out-clientName">-</strong>
+          </div>
+          <div style="text-align: right;">
+            Emissão / Validade
+            <strong id="out-date">-</strong>
+          </div>
+        </div>
+
+        <table class="quote-items-table">
+          <thead>
+            <tr>
+              <th>Descrição</th>
+              <th>Valor</th>
+            </tr>
+          </thead>
+          <tbody id="out-items"></tbody>
+        </table>
+
+        <div class="quote-total-box">
+          <span class="quote-total-label">VALOR TOTAL</span>
+          <span class="quote-total-value" id="out-total">R$ 0,00</span>
+        </div>
+
+        <div class="quote-notes" id="out-notes-box" style="display: none;"></div>
+      </div>
+
+      <div class="quote-footer">
+        <span id="out-pix"></span>
+        <span>Gerado via OrçaRápido</span>
+      </div>
+    </div>
+
+    <div class="actions-grid">
+      <button type="button" class="btn-secondary" onclick="shareOrDownloadImage()">
+        📤 Compartilhar / Baixar Imagem (PNG)
+      </button>
+      <button type="button" class="btn-outline" onclick="copyFollowUpText()">
+        💬 Copiar mensagem de cobrança (Follow-up)
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copiado!</div>
+
+  <script>
+    // Carrega dados salvos do dono no navegador
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('bizName').value = localStorage.getItem('orca_bizName') || '';
+      document.getElementById('bizPhone').value = localStorage.getItem('orca_bizPhone') || '';
+      document.getElementById('bizPix').value = localStorage.getItem('orca_bizPix') || '';
+    });
+
+    function saveBizData() {
+      localStorage.setItem('orca_bizName', document.getElementById('bizName').value);
+      localStorage.setItem('orca_bizPhone', document.getElementById('bizPhone').value);
+      localStorage.setItem('orca_bizPix', document.getElementById('bizPix').value);
+    }
+
+    function addItem() {
+      const container = document.getElementById('items-container');
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML = `
+        <input type="text" class="item-desc" placeholder="Descrição do serviço/item" />
+        <input type="number" class="item-price" placeholder="R$ Valor" step="0.01" min="0" />
+        <button type="button" class="btn-remove" onclick="removeItem(this)" title="Remover">×</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function removeItem(btn) {
+      const rows = document.querySelectorAll('.item-row');
+      if (rows.length > 1) {
+        btn.parentElement.remove();
+      } else {
+        btn.parentElement.querySelector('.item-desc').value = '';
+        btn.parentElement.querySelector('.item-price').value = '';
+      }
+    }
+
+    function formatBRL(value) {
+      return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function generateQuote() {
+      const bizName = document.getElementById('bizName').value.trim() || 'Minha Empresa';
+      const bizPhone = document.getElementById('bizPhone').value.trim();
+      const bizPix = document.getElementById('bizPix').value.trim();
+      const clientName = document.getElementById('clientName').value.trim() || 'Cliente';
+      const validDays = document.getElementById('validDays').value;
+      const notes = document.getElementById('notes').value.trim();
+
+      const descs = document.querySelectorAll('.item-desc');
+      const prices = document.querySelectorAll('.item-price');
+      const tbody = document.getElementById('out-items');
+      tbody.innerHTML = '';
+
+      let total = 0;
+      let hasValidItem = false;
+
+      descs.forEach((descInput, index) => {
+        const desc = descInput.value.trim();
+        const price = parseFloat(prices[index].value) || 0;
+
+        if (desc || price > 0) {
+          hasValidItem = true;
+          total += price;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${desc || 'Serviço / Produto'}</td>
+            <td><strong>${formatBRL(price)}</strong></td>
+          `;
+          tbody.appendChild(tr);
+        }
+      });
+
+      if (!hasValidItem) {
+        showToast('Adicione pelo menos um item e valor');
+        return;
+      }
+
+      const today = new Date().toLocaleDateString('pt-BR');
+      document.getElementById('out-bizName').textContent = bizName;
+      document.getElementById('out-bizPhone').textContent = bizPhone ? `WhatsApp: ${bizPhone}` : '';
+      document.getElementById('out-clientName').textContent = clientName;
+      document.getElementById('out-date').textContent = `${today} (${validDays})`;
+      document.getElementById('out-total').textContent = formatBRL(total);
+
+      const notesBox = document.getElementById('out-notes-box');
+      if (notes) {
+        notesBox.style.display = 'block';
+        notesBox.textContent = `Obs: ${notes}`;
+      } else {
+        notesBox.style.display = 'none';
+      }
+
+      document.getElementById('out-pix').textContent = bizPix ? `Pix: ${bizPix}` : '';
+
+      const wrapper = document.getElementById('preview-wrapper');
+      wrapper.style.display = 'block';
+      wrapper.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function shareOrDownloadImage() {
+      const card = document.getElementById('quote-card');
+      showToast('Gerando imagem...');
+
+      try {
+        const canvas = await html2canvas(card, {
+          scale: 3, // Alta nitidez no WhatsApp
+          backgroundColor: '#ffffff',
+          useCORS: true
+        });
+
+        canvas.toBlob(async (blob) => {
+          const fileName = `orcamento-${Date.now()}.png`;
+          const file = new File([blob], fileName, { type: 'image/png' });
+
+          // Se estiver no celular com suporte a compartilhamento nativo (abre direto o WhatsApp)
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: 'Orçamento'
+              });
+              return;
+            } catch (err) {
+              // Se o usuário cancelar o compartilhamento, não faz nada
+              if (err.name === 'AbortError') return;
+            }
+          }
+
+          // Fallback para desktop ou navegadores sem Web Share API: baixa a imagem
+          const link = document.createElement('a');
+          link.download = fileName;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('Imagem salva no aparelho!');
+        }, 'image/png');
+      } catch (e) {
+        showToast('Erro ao gerar imagem');
+      }
+    }
+
+    function copyFollowUpText() {
+      const clientName = document.getElementById('clientName').value.trim() || 'tudo bem';
+      const total = document.getElementById('out-total').textContent;
+      const msg = `Olá, ${clientName}! Passando só para confirmar se você recebeu o orçamento no valor de ${total} e se ficou alguma dúvida. Fico à disposição para fecharmos!`;
+
+      navigator.clipboard.writeText(msg).then(() => {
+        showToast('Mensagem de acompanhamento copiada!');
+      });
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+  </script>
+</body>
+</html>
